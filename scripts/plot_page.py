@@ -1,0 +1,39 @@
+"""Write a page's answers: spec JSON -> preview PNG + G-code (jig, both ways round).
+
+Usage: python3 scripts/plot_page.py <folder>/ <spec.json>
+The folder holds the flattened page (spec "page"), hand.json (from the Pi's
+get_handwriting) and the spec: items of {"text", "x", "base", "cap"?, "w"?},
+{"circle": [x, y, w, h]} or {"shapes": [...]}, all in page mm. Prints which
+pass each answer lands in and anything out of reach; send the .gcode with
+python3 -m hwplot remote print_file --file <folder>/<name>.gcode.
+"""
+import json, sys
+import cv2
+sys.path.insert(0, "/home/user/3dprinter")
+from hwplot.glyphs import Hand
+from hwplot.solve import Answer
+from hwplot import render
+from hwplot.gcode import Printer, plan_passes, generate_passes
+D = sys.argv[1]  # folder holding the page image, hand.json and the spec; spec = json.load(open(D + sys.argv[2])); name = sys.argv[2].rsplit(".", 1)[0]
+flat = cv2.imread(D + spec["page"]); W, H = spec.get("size", [215.9, 279.4])
+hand = Hand.load(D + "hand.json"); hand.style.word_space = 0.45
+p = Printer(pen_offset_x=77.9, pen_offset_y=-12.2, z_down=0.9, z_up=2.9, jig=True, jig_x=225.7, jig_y=-63.4)
+answers = []
+for i, it in enumerate(spec["items"]):
+    if "text" in it:
+        cap = it.get("cap", 3.5); h = cap / 0.7 + 0.2
+        answers.append(Answer(str(i), "", it["text"], "write", (it["x"], it["base"] - h, it.get("w", 200), h), "high", "line"))
+    elif "circle" in it:
+        # printed circles landed ~2 mm left and ~0.5 mm high of their aim (Dec 2026); text did not
+        x, y, w, h = it["circle"]
+        answers.append(Answer(str(i), "", "", "circle", (x + 2.0, y + 0.5, w, h), "high"))
+    else:
+        answers.append(Answer(str(i), "", "", "draw", (0, 0, 1, 1), "high", shapes=it["shapes"]))
+per = [render.render_answers([a], hand, flat, seed=5 + i, cap_mm=6) for i, a in enumerate(answers)]
+skipped = [spec["items"][i].get("text", "circle") for i, s in enumerate(per) if s]
+passes = plan_passes(per, p, W, page_h=H)
+done = {i for ps in passes for i in ps.answers}
+print(name, [("towards" if ps.printer.paper_flipped else "back", [spec["items"][i].get("text", "circle") for i in ps.answers]) for ps in passes])
+print("unreachable:", [spec["items"][i].get("text", "circle") for i, s in enumerate(per) if s and i not in done])
+open(D + name + ".gcode", "w").write(generate_passes(passes))
+cv2.imwrite(D + name + "_preview.png", render.overlay(flat, [s for ps in passes for s in ps.strokes]))

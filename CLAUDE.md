@@ -27,3 +27,16 @@
   the jig: corner at X225.7, Y-63.4 (the earlier cross measurement had been
   misread). If pages still land consistently off, correct jig_x/jig_y rather
   than shifting answers per page.
+- What worked (Dec 2026, "do the same thing next time"): the user clips the
+  sheet in the jig and photographs it from behind the printer. Fit each of the
+  page's four edges from brightness steps along many scan lines (a small window
+  across each edge, robust line fit, intersect the lines), flatten with
+  page.flatten(corners=[TL, TR, BR, BL], ordered=True), read blank positions
+  off a 10 mm grid overlay, then scripts/plot_page.py. Always send a preview
+  and wait for "go"; say what to write by hand (spots neither pass reaches).
+- Answers: short. One sentence at most, fragments are fine, unless asked.
+- If the printer must stop, the user should use the power switch or the
+  screen's Stop print: Claude can take minutes to act on "stop".
+- The handwriting on the Pi is the sample-sheet one; improvements made only in
+  a cloud session (letters cut from a paragraph, the user's own angle sign) were
+  lost with that container. Install any new ones with put_handwriting.
