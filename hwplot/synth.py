@@ -52,9 +52,10 @@ TEMPLATES: dict[str, Shape] = {
     "↓": [[(0.3, -1.0), (0.32, 0.0)], [(0.1, -0.25), (0.32, 0.0), (0.52, -0.26)]],
     "↔": [[(0.0, -0.42), (1.1, -0.42)], [(0.22, -0.6), (0.0, -0.42), (0.22, -0.24)],
           [(0.88, -0.6), (1.1, -0.42), (0.88, -0.24)]],
-    # the way this writer draws it: the two arms, and a curved stroke through them
+    # the way this writer draws it: the two arms, and a curved stroke right through
+    # both of them (built fresh each time in make(), so no two come out the same)
     "∠": [[(0.85, -0.85), (0.0, 0.0), (0.95, 0.0)],
-          _arc(0.0, 0.0, 0.5, 0.5, -52, 12, 10)],
+          _arc(0.0, 0.0, 0.5, 0.5, -75, 25, 12)],
     "⊥": [[(0.45, -0.9), (0.47, 0.0)], [(0.0, 0.0), (0.95, 0.0)]],
     "∥": [[(0.2, -1.0), (0.18, 0.1)], [(0.5, -1.0), (0.48, 0.1)]],
     "≅": [[(0.0, -0.78), (0.15, -0.9), (0.32, -0.84), (0.5, -0.76), (0.68, -0.86)],
@@ -209,9 +210,29 @@ def make(ch: str, hand, rng: random.Random):
                       [[(x, y + 0.12 * cap) for x, y in s] for s in strokes]
         return _glyph(strokes)
 
+    if ch == "∠":
+        return _styled(_angle_sign(rng), hand, rng)
     if ch in TEMPLATES:
         return _styled(TEMPLATES[ch], hand, rng)
     return None
+
+
+def _angle_sign(rng: random.Random) -> Shape:
+    """∠ as a hand draws it: a slightly uneven V lying on its side, its arms not
+    quite straight, and an arc that starts above the upper arm and runs down
+    through the bottom one."""
+    up = math.radians(rng.uniform(38, 52))
+    la, lb = rng.uniform(0.85, 1.1), rng.uniform(0.85, 1.05)
+    vx, vy = rng.uniform(-0.03, 0.03), rng.uniform(-0.03, 0.03)
+    top = (vx + la * math.cos(up), vy - la * math.sin(up))
+    mid = ((top[0] + vx) / 2 + rng.uniform(-0.04, 0.04), (top[1] + vy) / 2 + rng.uniform(-0.04, 0.04))
+    end = (vx + lb, vy + rng.uniform(-0.06, 0.04))
+    r = rng.uniform(0.42, 0.6)
+    a0 = -math.degrees(up) - rng.uniform(18, 32)   # starts well above the upper arm
+    a1 = rng.uniform(18, 34)                       # and finishes below the bottom one
+    arc = [(vx + r * (1 + 0.08 * math.sin(3 * t)) * math.cos(t), vy + r * (1 + 0.08 * math.sin(3 * t)) * math.sin(t))
+           for t in np.linspace(math.radians(a0), math.radians(a1), 12)]
+    return [[top, mid, (vx, vy), end], arc]
 
 
 def _styled(shape: Shape, hand, rng: random.Random):
