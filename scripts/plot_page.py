@@ -14,7 +14,8 @@ from hwplot.glyphs import Hand
 from hwplot.solve import Answer
 from hwplot import render
 from hwplot.gcode import Printer, plan_passes, generate_passes
-D = sys.argv[1]  # folder holding the page image, hand.json and the spec; spec = json.load(open(D + sys.argv[2])); name = sys.argv[2].rsplit(".", 1)[0]
+D = sys.argv[1]  # folder holding the page image, hand.json and the spec
+spec = json.load(open(D + sys.argv[2])); name = sys.argv[2].rsplit(".", 1)[0]
 flat = cv2.imread(D + spec["page"]); W, H = spec.get("size", [215.9, 279.4])
 hand = Hand.load(D + "hand.json"); hand.style.word_space = 0.45
 p = Printer(pen_offset_x=77.9, pen_offset_y=-12.2, z_down=0.9, z_up=2.9, jig=True, jig_x=225.7, jig_y=-63.4)
