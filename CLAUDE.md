@@ -37,6 +37,12 @@
   starts, and say what to write by hand (spots neither pass reaches).
 - Writing: bigger (~4.3 mm capitals, the plot_page.py default) and not ruler-
   straight (more line drift and baseline bob), per the user.
+- Layout the user wants (shown on one of their own hand-done pages): fill the
+  blank space under each question the way a student does. Work shown as short
+  stacked steps going down (one step per line, ~6-7 mm tall, a line every
+  ~10 mm), a second column off to the right where it helps (e.g. the
+  substitution), the final answer circled. Spread out, not crammed onto one
+  line; lines a little tilted. Math: steps + circled answer. Words: still short.
 - Answers: short. One sentence at most, fragments are fine, unless asked.
 - If the printer must stop, the user should use the power switch or the
   screen's Stop print: Claude can take minutes to act on "stop".
