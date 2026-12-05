@@ -32,8 +32,11 @@
   page's four edges from brightness steps along many scan lines (a small window
   across each edge, robust line fit, intersect the lines), flatten with
   page.flatten(corners=[TL, TR, BR, BL], ordered=True), read blank positions
-  off a 10 mm grid overlay, then scripts/plot_page.py. Always send a preview
-  and wait for "go"; say what to write by hand (spots neither pass reaches).
+  off a 10 mm grid overlay, then scripts/plot_page.py. Print straight away
+  (the user said "go immediately always", Dec 2026): send the preview as it
+  starts, and say what to write by hand (spots neither pass reaches).
+- Writing: bigger (~4.3 mm capitals, the plot_page.py default) and not ruler-
+  straight (more line drift and baseline bob), per the user.
 - Answers: short. One sentence at most, fragments are fine, unless asked.
 - If the printer must stop, the user should use the power switch or the
   screen's Stop print: Claude can take minutes to act on "stop".

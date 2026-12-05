@@ -18,11 +18,14 @@ D = sys.argv[1]  # folder holding the page image, hand.json and the spec
 spec = json.load(open(D + sys.argv[2])); name = sys.argv[2].rsplit(".", 1)[0]
 flat = cv2.imread(D + spec["page"]); W, H = spec.get("size", [215.9, 279.4])
 hand = Hand.load(D + "hand.json"); hand.style.word_space = 0.45
+# The user wants it bigger and not ruler-straight: lines drift and letters bob more.
+hand.style.line_drift_deg = 2.5; hand.style.baseline_jitter = 0.06; hand.style.slant_jitter_deg = 5.0
+CAP = 4.3  # default letter height, mm
 p = Printer(pen_offset_x=77.9, pen_offset_y=-12.2, z_down=0.9, z_up=2.9, jig=True, jig_x=225.7, jig_y=-63.4)
 answers = []
 for i, it in enumerate(spec["items"]):
     if "text" in it:
-        cap = it.get("cap", 3.5); h = cap / 0.7 + 0.2
+        cap = it.get("cap", CAP); h = cap / 0.7 + 0.2
         answers.append(Answer(str(i), "", it["text"], "write", (it["x"], it["base"] - h, it.get("w", 200), h), "high", "line"))
     elif "circle" in it:
         # printed circles landed ~2 mm left and ~0.5 mm high of their aim (Dec 2026); text did not
