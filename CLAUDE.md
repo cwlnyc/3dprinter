@@ -49,3 +49,6 @@
 - The handwriting on the Pi is the sample-sheet one; improvements made only in
   a cloud session (letters cut from a paragraph, the user's own angle sign) were
   lost with that container. Install any new ones with put_handwriting.
+- Drawing style (user, Dec 2026): circles around answers less perfect (lumpy,
+  overshooting); graphs and plotted lines can be ruler-straight; the angle
+  sign ∠ has a curved arc through its arms.

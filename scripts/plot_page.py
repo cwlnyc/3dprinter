@@ -32,7 +32,10 @@ for i, it in enumerate(spec["items"]):
         x, y, w, h = it["circle"]
         answers.append(Answer(str(i), "", "", "circle", (x + 2.0, y + 0.5, w, h), "high"))
     else:
-        answers.append(Answer(str(i), "", "", "draw", (0, 0, 1, 1), "high", shapes=it["shapes"]))
+        # graphs and plotted lines are ruled; dots and freehand shapes are not
+        shapes = [dict(sh, ruler=sh.get("ruler", sh["type"] in ("line", "polyline", "polygon", "rect")))
+                  for sh in it["shapes"]]
+        answers.append(Answer(str(i), "", "", "draw", (0, 0, 1, 1), "high", shapes=shapes))
 per = [render.render_answers([a], hand, flat, seed=5 + i, cap_mm=6) for i, a in enumerate(answers)]
 skipped = [spec["items"][i].get("text", "circle") for i, s in enumerate(per) if s]
 passes = plan_passes(per, p, W, page_h=H)

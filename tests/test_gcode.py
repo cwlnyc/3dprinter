@@ -36,3 +36,17 @@ def test_turned_round_in_the_jig_the_top_of_the_page_is_in_reach():
     assert not _reachable(towards, *top) and _reachable(back, *top)
     # title to the back, the page's bottom-right corner sits in the jig's corner
     assert back.pen(182, 257) == pytest.approx((p.jig_x, p.jig_y))
+
+
+def test_ruled_lines_are_straight_and_freehand_ones_are_not():
+    import random
+    from hwplot import sketch
+    ruled = sketch.draw({"type": "line", "points": [[0, 0], [50, 0]], "ruler": True}, random.Random(1))
+    assert all(abs(y) < 1e-9 for _, y in ruled[0])
+    free = sketch.draw({"type": "line", "points": [[0, 0], [50, 0]]}, random.Random(1))
+    assert max(abs(y) for _, y in free[0]) > 0.05
+
+
+def test_the_angle_sign_has_an_arc_through_it():
+    from hwplot import synth
+    assert len(synth.TEMPLATES["∠"]) == 2

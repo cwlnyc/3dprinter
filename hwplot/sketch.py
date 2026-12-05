@@ -17,7 +17,9 @@ Shapes are dicts in page millimetres (origin top-left, y down):
   {"type": "circle",   "points": [[cx, cy]], "r": 5}
   {"type": "ellipse",  "points": [[cx, cy]], "rx": 8, "ry": 4}
   {"type": "dot",      "points": [[x, y], ...]}                  a small filled dot at each point
-  {"type": "ink",      "points": [[x, y], ...]}                  drawn exactly as given: pen strokes that
+  {"type": "ink",      "points": [[x, y], ...]}
+Add "ruler": true to a line, polyline, polygon or rect to draw it dead straight,
+as against a ruler (graphs and plotted lines).                  drawn exactly as given: pen strokes that
                                                                   are already handwriting (from ml.py)
 """
 from __future__ import annotations
@@ -141,7 +143,15 @@ def draw(shape: dict, rng: random.Random) -> list[Polyline]:
     kind = shape.get("type")
     pts = [tuple(map(float, p)) for p in shape.get("points", [])]
     out: list[np.ndarray] = []
-    if kind == "line" and len(pts) >= 2:
+    if shape.get("ruler") and kind in ("line", "polyline", "polygon", "rect") and len(pts) >= 2:
+        # drawn against a ruler: dead straight, corners exact (graphs, plotted lines)
+        if kind == "rect":
+            (x0, y0), (x1, y1) = pts[0], pts[1]
+            pts = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+        if kind in ("polygon", "rect") or shape.get("closed"):
+            pts = pts + [pts[0]]
+        out = [np.asarray(pts, float)]
+    elif kind == "line" and len(pts) >= 2:
         out = [segment(pts[0], pts[1], rng)]
     elif kind == "arrow" and len(pts) >= 2:
         shaft = segment(pts[0], pts[1], rng, overshoot=False)

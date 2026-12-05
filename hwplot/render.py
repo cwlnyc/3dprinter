@@ -98,13 +98,19 @@ def circle(box, rng: random.Random) -> list[Polyline]:
     running past the start into a small inward tick."""
     x, y, w, h = box
     cx, cy, rx, ry = x + w / 2, y + h / 2, w / 2 + 1.5, h / 2 + 1.4
-    lean = rng.uniform(-0.08, 0.08)
+    lean = rng.uniform(-0.15, 0.15)
     pts = []
-    start = -math.pi / 2 + rng.uniform(0.05, 0.25)          # just right of the top
+    start = -math.pi / 2 + rng.uniform(0.05, 0.35)          # just right of the top
+    over = rng.uniform(1.04, 1.12)                          # runs on past the start by a varying amount
+    p1, p2 = rng.uniform(0, 6.3), rng.uniform(0, 6.3)
+    a2, a3 = rng.uniform(0.04, 0.08), rng.uniform(0.02, 0.05)
+    drift = rng.uniform(-0.08, 0.08)                        # the end comes round inside or outside the start
     for k in range(80):
-        t = start - 2 * math.pi * 1.06 * k / 79               # anticlockwise, a little past the start
-        egg = 1 + 0.06 * math.sin(t)                          # fuller at the bottom
-        wob = 1 + 0.025 * math.sin(3 * t + lean * 10)
+        f = k / 79
+        t = start - 2 * math.pi * over * f                    # anticlockwise
+        egg = 1 + 0.08 * math.sin(t)                          # fuller at the bottom
+        # lumpy, not a clean ellipse: the hand speeds up and slows down
+        wob = 1 + a2 * math.sin(2 * t + p1) + a3 * math.sin(3 * t + p2) + drift * f
         px, py = rx * wob * math.cos(t), ry * egg * wob * math.sin(t)
         pts.append((cx + px + lean * py, cy + py))
     # the tick: a short flick down and inward from where the pen came round
