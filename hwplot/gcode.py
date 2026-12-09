@@ -39,11 +39,14 @@ class Printer:
     z_up: float = 3.0         # Z for travel moves (never less than TRAVEL_CLEARANCE above z_down)
     feed_draw: int = 2500     # mm/min
     feed_travel: int = 6000
-    feed_z: int = 600         # the Ender's firmware caps Z at 5 mm/s unless the start code raises it
+    # 5 mm/s, the Ender's own Z limit. Raised to 10 mm/s (M203 Z10) the Z motors
+    # skipped steps on the lifts, and the pen crept a little deeper every word
+    # until it dug in and dragged the sheet (Dec 2026).
+    feed_z: int = 300
     # M420 S1 turns the stored auto-level map back on: Marlin switches it off on
     # G28 unless built otherwise, and without it the pen height drifts across
     # the page. With no map stored it just reports that and carries on.
-    start: str = "G28\nM420 S1\nM203 Z10\nG90\nG21"
+    start: str = "G28\nM420 S1\nG90\nG21"
     pause: str = "M0"          # Klipper users: PAUSE
     end: str = "G0 Z15 F900\nG0 X0 Y{bed_y} F6000\nM84"
 
@@ -51,7 +54,7 @@ class Printer:
     def load(cls, path: str) -> "Printer":
         with open(path) as f:
             values = json.load(f)
-        if values.get("start") in (OLD_START, "G28\nM420 S1\nG90\nG21"):  # saved before the levelling map was switched on
+        if values.get("start") in (OLD_START, "G28\nM420 S1\nM203 Z10\nG90\nG21"):  # saved before the levelling map, or with the too-fast Z
             values["start"] = cls.start
         return cls(**values)
 
