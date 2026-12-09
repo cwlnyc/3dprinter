@@ -21,7 +21,7 @@ hand = Hand.load(D + "hand.json"); hand.style.word_space = 0.45
 # The user wants it bigger and not ruler-straight: lines drift and letters bob more.
 hand.style.line_drift_deg = 2.5; hand.style.baseline_jitter = 0.06; hand.style.slant_jitter_deg = 5.0
 CAP = 4.3  # default letter height, mm
-p = Printer(pen_offset_x=77.9, pen_offset_y=-12.2, z_down=2.1, z_up=10.1, jig=True, jig_x=225.7, jig_y=-63.4)
+p = Printer(pen_offset_x=77.9, pen_offset_y=-12.2, z_down=2.0, z_up=10.0, jig=True, jig_x=225.7, jig_y=-63.4)
 answers = []
 for i, it in enumerate(spec["items"]):
     if "text" in it:
