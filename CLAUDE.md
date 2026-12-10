@@ -52,3 +52,11 @@
 - Drawing style (user, Dec 2026): circles around answers less perfect (lumpy,
   overshooting); graphs and plotted lines can be ruler-straight; the angle
   sign ∠ has a curved arc through its arms.
+- Which way round the sheet is, from the usual photo (taken from behind the
+  printer): text reading upside down with the page's top edge nearest the
+  gantry = title to the BACK; text reading upright = title TOWARDS you. The
+  Spanish sheet (Dec 2026) was printed with "towards" coordinates while it was
+  actually title-to-back, so every left/right and up/down correction the user
+  asked for came out backwards. Check this before planning passes.
+- Z moves at 5 mm/s (feed_z 300, no M203). At 10 mm/s the lifts skipped steps
+  and the pen crept deeper word by word until it dragged the sheet.
