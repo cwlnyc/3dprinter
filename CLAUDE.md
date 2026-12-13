@@ -60,17 +60,18 @@
   asked for came out backwards. Check this before planning passes.
 - Z moves at 5 mm/s (feed_z 300, no M203). At 10 mm/s the lifts skipped steps
   and the pen crept deeper word by word until it dragged the sheet.
-- Handwriting for proofs/maths (Dec 2026): the user filled a fresh sample sheet
-  (3 pages) and asked for it to be used. `python3 -m hwplot learn <pages> --fresh`
+- A second handwriting (Dec 2026): the user sent a filled 3-page sample sheet
+  and asked for one packet to be written in it. `python3 -m hwplot learn <pages> --fresh`
   gives letters floating at random heights (they were not written on the tick
   marks), so snap each sample onto the baseline afterwards: bottom to 0 for most,
   top of descender letters (gjpqy) to -x_height, centre dashes/operators at about
   -2.6 mm; drop a sample more than 1.5x taller than its twin; set x_height ~4.6
   and letter_gap 0.2. The Pi's connector has no put_handwriting, so put that
-  hand.json in the plot_page.py folder instead. Use THIS handwriting for every
-  sheet, not only proofs (user: "its my handwriting not the other one"). The
-  repo is public, so the hand.json is not committed: if a new session lacks
-  it, ask the user to re-send the 3-page sample PDF and rebuild it.
+  hand.json in the plot_page.py folder instead. This one is NOT the default:
+  use it only when the user asks (it was for the Unit 3 geometry packet). The
+  user's own, original handwriting (the Pi's get_handwriting hand.json) is the
+  default for everything else. The repo is public, so neither hand.json is
+  committed.
 - Geometry proofs: two columns, Statement / Reason, one short line each, reasons
   terse like the user's own ("given", "vertical angles", "CPCTC", "SAS",
   "alt int angles", "subtraction").
