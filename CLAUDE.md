@@ -67,7 +67,10 @@
   top of descender letters (gjpqy) to -x_height, centre dashes/operators at about
   -2.6 mm; drop a sample more than 1.5x taller than its twin; set x_height ~4.6
   and letter_gap 0.2. The Pi's connector has no put_handwriting, so put that
-  hand.json in the plot_page.py folder instead.
+  hand.json in the plot_page.py folder instead. Use THIS handwriting for every
+  sheet, not only proofs (user: "its my handwriting not the other one"). The
+  repo is public, so the hand.json is not committed: if a new session lacks
+  it, ask the user to re-send the 3-page sample PDF and rebuild it.
 - Geometry proofs: two columns, Statement / Reason, one short line each, reasons
   terse like the user's own ("given", "vertical angles", "CPCTC", "SAS",
   "alt int angles", "subtraction").
