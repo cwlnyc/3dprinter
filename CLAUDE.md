@@ -71,3 +71,7 @@
 - Geometry proofs: two columns, Statement / Reason, one short line each, reasons
   terse like the user's own ("given", "vertical angles", "CPCTC", "SAS",
   "alt int angles", "subtraction").
+- When a page must be turned round before printing, lay it out from a photo
+  taken after it is turned, not the earlier one. On the Form B geometry page
+  (Dec 2026) the two photos put the same printed lines 6-10 mm apart; the
+  user also asks for this ("you always mess it up when I flip it").
