@@ -53,7 +53,9 @@ class Printer:
     # M420 S1 turns the stored auto-level map back on: Marlin switches it off on
     # G28 unless built otherwise, and without it the pen height drifts across
     # the page. With no map stored it just reports that and carries on.
-    start: str = "G28\nM420 S1\nG90\nG21"
+    # M107: the part-cooling fan off. A pen needs no cooling, and the user asked
+    # for it quiet (Dec 2026). The hotend fan on a stock Ender is wired always-on.
+    start: str = "G28\nM420 S1\nM107\nG90\nG21"
     pause: str = "M0"          # Klipper users: PAUSE
     end: str = "G0 Z15 F900\nG0 X0 Y{bed_y} F6000\nM84"
 
@@ -61,7 +63,7 @@ class Printer:
     def load(cls, path: str) -> "Printer":
         with open(path) as f:
             values = json.load(f)
-        if values.get("start") in (OLD_START, "G28\nM420 S1\nM203 Z10\nG90\nG21"):  # saved before the levelling map, or with the too-fast Z
+        if values.get("start") in (OLD_START, "G28\nM420 S1\nM203 Z10\nG90\nG21", "G28\nM420 S1\nG90\nG21"):  # saved before the levelling map, or with the too-fast Z
             values["start"] = cls.start
         return cls(**values)
 
