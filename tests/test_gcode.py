@@ -58,9 +58,9 @@ def test_close_strokes_hop_low_and_far_ones_lift_fully():
     near = [[(10, 10), (12, 10)], [(13, 10), (15, 10)]]  # 1 mm apart: one letter
     far = [[(10, 10), (12, 10)], [(40, 10), (42, 10)]]   # 28 mm apart: the next word
     lifts = lambda code: [l for l in code.splitlines() if l.startswith("G0 Z")]
-    assert "G0 Z2.80 F300" in lifts(generate(near, p, align=False))      # 1.2 mm hop
-    assert "G0 Z2.80 F300" not in lifts(generate(far, p, align=False))
+    assert "G0 Z3.40 F300" in lifts(generate(near, p, align=False))      # 1.8 mm hop
+    assert "G0 Z3.40 F300" not in lifts(generate(far, p, align=False))
     assert f"G0 Z{p.travel_z:.2f} F300" in lifts(generate(far, p, align=False))
     # the hop never reaches above the full lift, and turning hops off restores it
     off = Printer(z_down=1.6, z_up=3.6, paper_x=0, paper_y=200, hop_max=0)
-    assert "G0 Z2.80 F300" not in lifts(generate(near, off, align=False))
+    assert "G0 Z3.40 F300" not in lifts(generate(near, off, align=False))

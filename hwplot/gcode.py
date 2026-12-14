@@ -41,8 +41,10 @@ class Printer:
     # Between strokes closer than hop_max mm (mostly within one letter) the pen
     # lifts only hop_clearance instead of the full travel height. Lifts are most
     # of a page's print time at 5 mm/s, and three-quarters of them are these
-    # short hops (Dec 2026: 176 of 237 on a proof page).
-    hop_clearance: float = 1.2
+    # short hops (Dec 2026: 176 of 237 on a proof page). 1.2 mm was too low:
+    # the spring-loaded pen stayed on the paper and joined the two bars of
+    # every "=" into a "⊐", so a hop now clears 1.8 mm.
+    hop_clearance: float = 1.8
     hop_max: float = 3.0
     feed_draw: int = 2500     # mm/min
     feed_travel: int = 6000
