@@ -42,6 +42,20 @@ if tr -d '\0' </proc/device-tree/model 2>/dev/null | grep -q '^Raspberry Pi 3 Mo
   USB_POWER=1
 fi
 
+# The Pi's own red and green lights off (the user asked, Dec 2026). The
+# config.txt lines keep them off after a reboot; the sysfs writes do it now.
+CFG=/boot/firmware/config.txt; [ -f "$CFG" ] || CFG=/boot/config.txt
+if [ -f "$CFG" ] && ! grep -q '^# hwplot: Pi lights off' "$CFG"; then
+  printf '\n# hwplot: Pi lights off\ndtparam=act_led_trigger=none\ndtparam=act_led_activelow=off\ndtparam=pwr_led_trigger=none\ndtparam=pwr_led_activelow=off\n' \
+    | sudo tee -a "$CFG" >/dev/null
+fi
+for led in /sys/class/leds/ACT /sys/class/leds/PWR /sys/class/leds/led0 /sys/class/leds/led1; do
+  if [ -d "$led" ]; then
+    echo none | sudo tee "$led/trigger" >/dev/null || true
+    echo 0 | sudo tee "$led/brightness" >/dev/null || true
+  fi
+done
+
 sudo tee /etc/systemd/system/hwplot.service >/dev/null <<UNIT
 [Unit]
 Description=Homework Plotter connector
