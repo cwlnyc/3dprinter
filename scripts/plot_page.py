@@ -21,11 +21,14 @@ hand = Hand.load(D + "hand.json"); hand.style.word_space = 0.45
 # The user wants it bigger and not ruler-straight: lines drift and letters bob more.
 hand.style.line_drift_deg = 2.5; hand.style.baseline_jitter = 0.06; hand.style.slant_jitter_deg = 5.0
 CAP = 4.3  # default letter height, mm
+# Below ~3.4 mm the pen tip is too wide for the letters: 3 mm text on the
+# Dec 2026 test page ran together into an unreadable smear, 3.4 mm read fine.
+MIN_CAP = 3.4
 p = Printer(pen_offset_x=77.9, pen_offset_y=-12.2, z_down=1.6, z_up=3.6, jig=True, jig_x=225.7, jig_y=-63.4)
 answers = []
 for i, it in enumerate(spec["items"]):
     if "text" in it:
-        cap = it.get("cap", CAP); h = cap / 0.7 + 0.2
+        cap = max(it.get("cap", CAP), MIN_CAP); h = cap / 0.7 + 0.2
         answers.append(Answer(str(i), "", it["text"], "write", (it["x"], it["base"] - h, it.get("w", 200), h), "high", "line"))
     elif "circle" in it:
         # printed circles landed ~2 mm left and ~0.5 mm high of their aim (Dec 2026); text did not
