@@ -33,8 +33,13 @@ sudo usermod -aG dialout "$USER"
 # board lights and fan on while its switch is off. Only on a Pi 3 Model B,
 # where uhubctl switches all USB ports together (taking wired Ethernet with
 # them, which is why it needs the Pi on Wi-Fi).
+# With the cable's 5 V pin taped over (workspace/usb-5v-blocked exists), the
+# lights are already off and USB stays powered, so the Pi can see the printer
+# the moment it is switched on; the switching is then left off.
 USB_POWER=0
-if tr -d '\0' </proc/device-tree/model 2>/dev/null | grep -q '^Raspberry Pi 3 Model B Rev'; then
+if [ -f workspace/usb-5v-blocked ]; then
+  if command -v uhubctl >/dev/null || [ -x /usr/sbin/uhubctl ]; then sudo /usr/sbin/uhubctl -l 1-1 -p 2 -a 1 >/dev/null || true; fi
+elif tr -d '\0' </proc/device-tree/model 2>/dev/null | grep -q '^Raspberry Pi 3 Model B Rev'; then
   sudo apt-get install -y -q uhubctl
   echo "$USER ALL=(root) NOPASSWD: /usr/sbin/uhubctl" | sudo tee /etc/sudoers.d/hwplot-uhubctl >/dev/null
   sudo chmod 440 /etc/sudoers.d/hwplot-uhubctl
@@ -55,6 +60,40 @@ for led in /sys/class/leds/ACT /sys/class/leds/PWR /sys/class/leds/led0 /sys/cla
     echo 0 | sudo tee "$led/brightness" >/dev/null || true
   fi
 done
+
+# The Pi's lights come on while the printer is on USB and go off when it
+# leaves (the user asked, Dec 2026). Runs as root: the LED files need it.
+sudo tee /usr/local/bin/hwplot-leds >/dev/null <<'LEDS'
+#!/bin/sh
+last=""
+while true; do
+  if ls /dev/ttyACM* /dev/ttyUSB* >/dev/null 2>&1; then now=on; else now=off; fi
+  if [ "$now" != "$last" ]; then
+    for led in /sys/class/leds/ACT /sys/class/leds/PWR /sys/class/leds/led0 /sys/class/leds/led1; do
+      [ -d "$led" ] || continue
+      echo none > "$led/trigger" 2>/dev/null
+      if [ "$now" = on ]; then cat "$led/max_brightness" > "$led/brightness"; else echo 0 > "$led/brightness"; fi
+    done
+    last=$now
+  fi
+  sleep 2
+done
+LEDS
+sudo chmod 755 /usr/local/bin/hwplot-leds
+sudo tee /etc/systemd/system/hwplot-leds.service >/dev/null <<'UNIT'
+[Unit]
+Description=Pi lights on while the printer is on USB
+
+[Service]
+ExecStart=/usr/local/bin/hwplot-leds
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+sudo systemctl daemon-reload
+sudo systemctl enable hwplot-leds.service
+sudo systemctl restart hwplot-leds.service
 
 sudo tee /etc/systemd/system/hwplot.service >/dev/null <<UNIT
 [Unit]
