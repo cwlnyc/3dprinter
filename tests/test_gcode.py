@@ -64,3 +64,11 @@ def test_close_strokes_hop_low_and_far_ones_lift_fully():
     # the hop never reaches above the full lift, and turning hops off restores it
     off = Printer(z_down=1.6, z_up=3.6, paper_x=0, paper_y=200, hop_max=0)
     assert "G0 Z3.40 F300" not in lifts(generate(near, off, align=False))
+
+
+def test_first_letter_of_a_pass_presses_deeper():
+    from hwplot.gcode import Printer, generate
+    p = Printer(z_down=1.6, z_up=3.6, paper_x=0, paper_y=200)
+    g = generate([[(10, 10), (12, 10)], [(11, 12), (11, 14)], [(40, 10), (42, 10)]], p, align=False)
+    downs = [l for l in g.splitlines() if l.startswith("G1 Z")]
+    assert downs == ["G1 Z0.10 F300", "G1 Z0.10 F300", "G1 Z1.60 F300"]

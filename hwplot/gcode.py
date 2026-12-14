@@ -46,6 +46,11 @@ class Printer:
     # every "=" into a "⊐", so a hop now clears 1.8 mm.
     hop_clearance: float = 1.8
     hop_max: float = 3.0
+    # The first letter of a pass came out faint or missing (Dec 2026): the pen
+    # has not settled into the paper yet. Strokes that start within
+    # first_letter_mm of the pass's first stroke press this much deeper.
+    first_press_extra: float = 1.5
+    first_letter_mm: float = 4.0
     feed_draw: int = 2500     # mm/min
     feed_travel: int = 6000
     # 5 mm/s, the Ender's own Z limit. Raised to 10 mm/s (M203 Z10) the Z motors
@@ -430,7 +435,8 @@ def generate_passes(passes: list[Pass], marks: list[Mark] | None = None) -> str:
         for i, s in enumerate(strokes):
             x, y = p.to_bed(*s[0])
             out.append(f"G0 X{x:.2f} Y{y:.2f} F{p.feed_travel}")
-            out.append(f"G1 Z{p.z_down:.2f} F{p.feed_z}")
+            opening = math.hypot(s[0][0] - strokes[0][0][0], s[0][1] - strokes[0][0][1]) < p.first_letter_mm
+            out.append(f"G1 Z{p.z_down - (p.first_press_extra if opening else 0):.2f} F{p.feed_z}")
             for px, py in s[1:]:
                 x, y = p.to_bed(px, py)
                 out.append(f"G1 X{x:.2f} Y{y:.2f} F{p.feed_draw}")

@@ -90,7 +90,7 @@ def test_gcode_lifts_between_strokes_and_maps_page_to_bed(hand):
     strokes = render.render_answers(answers, h)
     p = fit_paper(strokes, Printer())
     code = generate(strokes, p)
-    downs = code.count(f"Z{p.z_down:.2f}")
+    downs = code.count(f"Z{p.z_down:.2f}") + code.count(f"Z{p.z_down - p.first_press_extra:.2f}")
     assert downs == len(strokes)
     for line in code.splitlines():
         if line.startswith(("G0 X", "G1 X")):
