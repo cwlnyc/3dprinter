@@ -12,9 +12,12 @@ letting it start up.
 from __future__ import annotations
 
 import glob
+import os
 import threading
 import time
 from dataclasses import dataclass, field
+
+from . import usbpower
 
 BAUD = 115200
 # The Ender 3's USB chip shows up under one of these on a Mac (or Linux).
@@ -22,13 +25,30 @@ PORT_PATTERNS = ("/dev/cu.usbserial*", "/dev/cu.wchusbserial*", "/dev/cu.usbmode
                  "/dev/ttyUSB*", "/dev/ttyACM*")
 
 
-def find_port(preferred: str = "") -> str | None:
+def _present(preferred: str = "") -> str | None:
     if preferred:
         return preferred
     for pattern in PORT_PATTERNS:
         found = sorted(glob.glob(pattern))
         if found:
             return found[0]
+    return None
+
+
+def find_port(preferred: str = "", wait: float = 10.0) -> str | None:
+    """The printer's port. With USB power switched off between prints, turn it
+    on and give the board a few seconds to show up; off again if it doesn't."""
+    port = _present(preferred)
+    if not usbpower.enabled() or (port and os.path.exists(port)):
+        return port
+    usbpower.set_power(True)
+    deadline = time.time() + wait
+    while time.time() < deadline:
+        port = _present(preferred)
+        if port and os.path.exists(port):
+            return port
+        time.sleep(0.5)
+    usbpower.set_power(False)
     return None
 
 
@@ -103,6 +123,11 @@ class Sender:
         self._thread.start()
         return f"Started on {port}."
 
+    def power_off_if_idle(self) -> None:
+        """Cut the USB power (and so the board's lights) unless a job is running."""
+        if not self.busy:
+            usbpower.set_power(False)
+
     def cancel(self) -> None:
         self._stop.set()
 
@@ -119,6 +144,7 @@ class Sender:
             ser = self._open(port)
         except Exception as e:  # pyserial raises its own types; report any of them
             job.state, job.message = "error", f"couldn't open {port}: {e}"
+            usbpower.set_power(False)
             return
         try:
             # The board restarts when the port opens; wait until it has finished.
@@ -161,6 +187,7 @@ class Sender:
                 ser.close()
             except Exception:
                 pass
+            usbpower.set_power(False)  # board lights off until the next job
 
     def _send(self, ser, n: int, cmd: str):
         """Send one line; True when acknowledged, an int to resend from, None on failure."""

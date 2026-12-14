@@ -144,6 +144,7 @@ def create_server(workspace: str | os.PathLike = "workspace", photos: str | os.P
     photo_dir = Path(photos).expanduser() if photos else ws / "photos"
     photo_dir.mkdir(parents=True, exist_ok=True)
     sender = sender or Sender(serial_port)
+    sender.power_off_if_idle()  # the board's lights stay off until a job needs it
     state: dict = {"sheet": None, "job": None}
 
     def hand() -> Hand:
@@ -297,6 +298,7 @@ def create_server(workspace: str | os.PathLike = "workspace", photos: str | os.P
         (out / "answers.gcode").write_text(job.gcode)
         state["job"] = job.gcode
         port = find_port(sender.port)
+        sender.power_off_if_idle()  # printing turns it back on
         how = f"Printer found on USB ({port})." if port else \
               f"No printer on USB: start_print will save the file for the SD card instead ({out / 'answers.gcode'})."
         head = f"Ready: {len(items)} answers in {len(job.passes)} pass{'es' if len(job.passes) > 1 else ''}."

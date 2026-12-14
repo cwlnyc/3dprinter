@@ -29,6 +29,19 @@ fi
 # Talking to the printer over USB needs the 'dialout' group.
 sudo usermod -aG dialout "$USER"
 
+# Cut the USB power between prints, so the Pi's 5 V doesn't keep the printer's
+# board lights and fan on while its switch is off. Only on a Pi 3 Model B,
+# where uhubctl switches all USB ports together (taking wired Ethernet with
+# them, which is why it needs the Pi on Wi-Fi).
+USB_POWER=0
+if tr -d '\0' </proc/device-tree/model 2>/dev/null | grep -q '^Raspberry Pi 3 Model B Rev'; then
+  sudo apt-get install -y -q uhubctl
+  echo "$USER ALL=(root) NOPASSWD: /usr/sbin/uhubctl" | sudo tee /etc/sudoers.d/hwplot-uhubctl >/dev/null
+  sudo chmod 440 /etc/sudoers.d/hwplot-uhubctl
+  sudo visudo -cf /etc/sudoers.d/hwplot-uhubctl >/dev/null
+  USB_POWER=1
+fi
+
 sudo tee /etc/systemd/system/hwplot.service >/dev/null <<UNIT
 [Unit]
 Description=Homework Plotter connector
@@ -39,6 +52,7 @@ Wants=network-online.target
 User=$USER
 WorkingDirectory=$DIR
 Environment=PYTHONUNBUFFERED=1
+Environment=HWPLOT_USB_POWER=$USB_POWER
 ExecStart=$DIR/.venv/bin/python -m hwplot mcp
 Restart=always
 RestartSec=10
