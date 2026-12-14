@@ -8,6 +8,7 @@ printer.json, measured once per printer.
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import asdict, dataclass
 
 from .strokes import Polyline
@@ -37,6 +38,12 @@ class Printer:
     pen_offset_y: float = 0.0
     z_down: float = 0.0       # Z at which the pen touches paper (spring slightly compressed)
     z_up: float = 3.0         # Z for travel moves (never less than TRAVEL_CLEARANCE above z_down)
+    # Between strokes closer than hop_max mm (mostly within one letter) the pen
+    # lifts only hop_clearance instead of the full travel height. Lifts are most
+    # of a page's print time at 5 mm/s, and three-quarters of them are these
+    # short hops (Dec 2026: 176 of 237 on a proof page).
+    hop_clearance: float = 1.2
+    hop_max: float = 3.0
     feed_draw: int = 2500     # mm/min
     feed_travel: int = 6000
     # 5 mm/s, the Ender's own Z limit. Raised to 10 mm/s (M203 Z10) the Z motors
@@ -415,18 +422,28 @@ def generate_passes(passes: list[Pass], marks: list[Mark] | None = None) -> str:
             out += alignment(p, marks)
         out.append(f"G0 Z{p.travel_z:.2f} F{p.feed_z}")
         out.append(f"M117 Writing {n}/{len(passes)}" if len(passes) > 1 else "M117 Writing")
-        for s in ps.strokes:
-            if not s:
-                continue
+        strokes = [s for s in ps.strokes if s]
+        for i, s in enumerate(strokes):
             x, y = p.to_bed(*s[0])
             out.append(f"G0 X{x:.2f} Y{y:.2f} F{p.feed_travel}")
             out.append(f"G1 Z{p.z_down:.2f} F{p.feed_z}")
             for px, py in s[1:]:
                 x, y = p.to_bed(px, py)
                 out.append(f"G1 X{x:.2f} Y{y:.2f} F{p.feed_draw}")
-            out.append(f"G0 Z{p.travel_z:.2f} F{p.feed_z}")
+            out.append(f"G0 Z{_lift_after(p, s, strokes[i + 1] if i + 1 < len(strokes) else None):.2f} F{p.feed_z}")
     out += first.end.format(**asdict(first)).splitlines()
     return "\n".join(out) + "\n"
+
+
+def _lift_after(p: Printer, stroke: Polyline, nxt: Polyline | None) -> float:
+    """How high to lift after a stroke: a short hop when the next stroke starts
+    within hop_max on the page, the full travel height otherwise."""
+    if nxt is None or p.hop_max <= 0:
+        return p.travel_z
+    (x0, y0), (x1, y1) = stroke[-1], nxt[0]
+    if math.hypot(x1 - x0, y1 - y0) < p.hop_max:
+        return min(p.travel_z, p.z_down + p.hop_clearance)
+    return p.travel_z
 
 
 def generate(strokes: list[Polyline], p: Printer, align: bool = True, marks: list[Mark] | None = None) -> str:
