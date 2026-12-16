@@ -24,7 +24,7 @@ CAP = 4.3  # default letter height, mm
 # Below ~3.4 mm the pen tip is too wide for the letters: 3 mm text on the
 # Dec 2026 test page ran together into an unreadable smear, 3.4 mm read fine.
 MIN_CAP = 3.4
-p = Printer(pen_offset_x=77.9, pen_offset_y=-12.2, z_down=1.6, z_up=3.6, jig=True, jig_x=225.7, jig_y=-63.4)
+p = Printer(pen_offset_x=77.9, pen_offset_y=-12.2, z_down=1.3, z_up=3.3, jig=True, jig_x=225.7, jig_y=-63.4)
 answers = []
 for i, it in enumerate(spec["items"]):
     if "text" in it:

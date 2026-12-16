@@ -43,7 +43,17 @@
   ~10 mm), a second column off to the right where it helps (e.g. the
   substitution), the final answer circled. Spread out, not crammed onto one
   line; lines a little tilted. Math: steps + circled answer. Words: still short.
-- Answers: short. One sentence at most, fragments are fine, unless asked.
+- Answers: as few words as possible (user, Dec 2026: "write as little as
+  possible"). A fragment beats a sentence; one blank line is usually enough
+  even when the sheet gives three.
+- Size and the line: write BIG, about 4.3-5 mm capitals even where the
+  printed lines are close; use the room above the line rather than shrinking.
+  Letters may sit above the line but must never run into it: put the
+  baseline ~1.5 mm above the printed line, not on it (2B-4, Dec 2026, was
+  "spot on" in position but too small and dipping into the line).
+- Height correction that worked (Dec 2026, Spanish 2B-1 and 2B-4, title
+  towards you, edges measured as in hw24-26): aim y = real + 1.5. The older
+  +7 put everything ~5.5 mm low.
 - If the printer must stop, the user should use the power switch or the
   screen's Stop print: Claude can take minutes to act on "stop".
 - The handwriting on the Pi is the sample-sheet one; improvements made only in
