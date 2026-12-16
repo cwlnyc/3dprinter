@@ -54,6 +54,14 @@
 - Height correction that worked (Dec 2026, Spanish 2B-1 and 2B-4, title
   towards you, edges measured as in hw24-26): aim y = real + 1.5. The older
   +7 put everything ~5.5 mm low.
+- THE STANDARD (user, Dec 2026: "everything was perfect, live up to this from
+  now on"): Spanish 2B-4, questions 2-5, second print. Minimal answers ("No.
+  Sí, busca gangas.", "Floja y apretada."), 4.6 mm capitals, baseline 1.5 mm
+  above the printed line, written on the SECOND line of an answer block when
+  big letters on the first would touch the question text (smaller, ~3.6 mm,
+  only where there is a single tight line), pen height z_down 1.3, aim
+  y = real + 1.5, one towards pass, printed straight away. Check every
+  preview for letters touching printed text or lines before sending.
 - If the printer must stop, the user should use the power switch or the
   screen's Stop print: Claude can take minutes to act on "stop".
 - The handwriting on the Pi is the sample-sheet one; improvements made only in
