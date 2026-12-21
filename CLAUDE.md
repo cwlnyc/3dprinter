@@ -101,3 +101,7 @@
   taken after it is turned, not the earlier one. On the Form B geometry page
   (Dec 2026) the two photos put the same printed lines 6-10 mm apart; the
   user also asks for this ("you always mess it up when I flip it").
+- Drawings (diagrams, "visual/symbol" boxes) must look badly drawn (user, Dec
+  2026: the first ones were "way too perfect"): lopsided lumpy outlines that
+  overshoot, uneven waves, crooked lines of different lengths. Use hand-placed
+  uneven `curve` points, never `circle` or evenly spaced shapes.
