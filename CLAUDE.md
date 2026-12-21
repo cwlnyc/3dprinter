@@ -54,6 +54,10 @@
 - Height correction that worked (Dec 2026, Spanish 2B-1 and 2B-4, title
   towards you, edges measured as in hw24-26): aim y = real + 1.5. The older
   +7 put everything ~5.5 mm low.
+- Title to the BACK has its own correction: aim x = real - 7, aim y = real
+  (measured off the flattened photo of the printed B5 test page, Dec 2026,
+  within ~0.5 mm all over). The older (-8, +5.5) landed 5.5 mm low.
+  Letter paper this way round reaches real x >= ~76 and y <= ~215.
 - THE STANDARD (user, Dec 2026: "everything was perfect, live up to this from
   now on"): Spanish 2B-4, questions 2-5, second print. Minimal answers ("No.
   Sí, busca gangas.", "Floja y apretada."), 4.6 mm capitals, baseline 1.5 mm
