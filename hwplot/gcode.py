@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import math
+from itertools import combinations
 from dataclasses import asdict, dataclass
 
 from .strokes import Polyline
@@ -33,6 +34,12 @@ class Printer:
     jig: bool = False
     jig_x: float = 225.7
     jig_y: float = -63.4
+    # The pen's window is about 137 x 207 mm, so the two ways round in the jig
+    # leave two opposite corners of a Letter page out of reach (top left and
+    # bottom right). A strip of card this deep, taped to the edge of the sheet
+    # that goes to the lip, slides the sheet this much further onto the bed and
+    # brings those corners in. 0: no strip, plan only the two plain placements.
+    jig_strip: float = 0.0
     # Pen tip minus nozzle position. Measure: draw a dot, compare to the nozzle.
     pen_offset_x: float = 0.0
     pen_offset_y: float = 0.0
@@ -277,15 +284,16 @@ def place(strokes: list[Polyline], p: Printer, page_w: float = 215.9) -> tuple[P
     return fit_paper(strokes, p, page_w=page_w), True
 
 
-def jig_place(p: Printer, page_w: float, page_h: float, title_to_back: bool) -> Printer:
+def jig_place(p: Printer, page_w: float, page_h: float, title_to_back: bool, strip: float = 0.0) -> Printer:
     """The sheet in the jig. Title towards you: its top edge on the lip, its left
     edge on the wall. Title to the back (turned round): its bottom edge on the lip,
-    its right edge on the wall, which brings the top of the page within reach."""
+    its right edge on the wall, which brings the top of the page within reach.
+    strip: depth of the card strip between the lip and the sheet, if one is on."""
     q = Printer(**asdict(p))
     if title_to_back:
-        q.paper_x, q.paper_y, q.paper_flipped = p.jig_x - page_w, p.jig_y + page_h, False
+        q.paper_x, q.paper_y, q.paper_flipped = p.jig_x - page_w, p.jig_y + page_h + strip, False
     else:
-        q.paper_x, q.paper_y, q.paper_flipped = p.jig_x, p.jig_y, True
+        q.paper_x, q.paper_y, q.paper_flipped = p.jig_x, p.jig_y + strip, True
     return q
 
 
@@ -333,6 +341,7 @@ class Pass:
     answers: list[int]    # indexes of the answers written in this pass
     strokes: list[Polyline]
     align: bool           # stop to line the sheet up first (not needed in the jig)
+    strip: bool = False   # the card strip is on the sheet's lip edge (jig_strip)
 
 
 def _bbox(strokes: list[Polyline]) -> tuple[float, float, float, float]:
@@ -363,7 +372,21 @@ def plan_passes(per_answer: list[list[Polyline]], p: Printer, page_w: float = 21
 
     todo = [i for i, s in enumerate(per_answer) if s]
     passes: list[Pass] = []
-    if p.jig:
+    if p.jig and p.jig_strip > 0:
+        # Fewest placements that write the most; plain ones win a tie, no tape needed.
+        places = [(jig_place(p, page_w, page_h, back, strip), strip > 0)
+                  for strip in (0.0, p.jig_strip) for back in (False, True)]
+        fits = [{i for i in todo if _fits(per_answer[i], q)} for q, _ in places]
+        chosen = max((c for n in range(1, 5) for c in combinations(range(4), n)),
+                     key=lambda c: (len(set().union(*(fits[k] for k in c))), -len(c), -sum(places[k][1] for k in c)))
+        for k in chosen:
+            q, strip_on = places[k]
+            inside = [i for i in todo if i in fits[k]]
+            if inside:
+                passes.append(Pass(q, inside, order_for_plotting([s for i in inside for s in per_answer[i]]),
+                                   False, strip_on))
+                todo = [i for i in todo if i not in inside]
+    elif p.jig:
         # Both ways round in the jig need no lining up: title towards you reaches
         # most of the page, title to the back reaches the top strip.
         for title_to_back in (False, True):
@@ -415,7 +438,7 @@ def generate_passes(passes: list[Pass], marks: list[Mark] | None = None) -> str:
     first = passes[0].printer
     out = ["; homework-plotter", f"; {len(passes)} pass(es)"]
     for n, ps in enumerate(passes, 1):
-        where = "in the jig" if not ps.align else \
+        where = f"in the jig{' with the card strip' if ps.strip else ''}, {_turn(ps.printer)}" if not ps.align else \
             f"top-left corner at bed X{ps.printer.paper_x} Y{ps.printer.paper_y}, {_turn(ps.printer)}"
         out.append(f"; pass {n}: {len(ps.answers)} answer(s), sheet {where}")
     out += first.start.format(**asdict(first)).splitlines()
@@ -426,7 +449,8 @@ def generate_passes(passes: list[Pass], marks: list[Mark] | None = None) -> str:
         if n > 1:
             # Park with the bed out front and wait while the sheet is moved.
             out += [f"; pass {n}: move the sheet", f"G0 X0 Y{p.bed_y:.2f} F{p.feed_travel}",
-                    *_say(p, f"Turn: {_turn(p)}")]
+                    *_say(p, f"{'BACK' if not p.paper_flipped else 'FRONT'} + card strip" if ps.strip else
+                          f"Turn: {_turn(p)}" if not passes[n - 2].strip else f"No strip, {_turn(p).split()[-1]}")]
         if ps.align:
             out += alignment(p, marks)
         out.append(f"G0 Z{p.travel_z:.2f} F{p.feed_z}")

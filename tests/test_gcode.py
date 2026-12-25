@@ -72,3 +72,27 @@ def test_first_letter_of_a_pass_presses_deeper():
     g = generate([[(10, 10), (12, 10)], [(11, 12), (11, 14)], [(40, 10), (42, 10)]], p, align=False)
     downs = [l for l in g.splitlines() if l.startswith("G1 Z")]
     assert downs == ["G1 Z0.10 F300", "G1 Z0.10 F300", "G1 Z1.60 F300"]
+
+
+def test_card_strip_leaves_no_corner_out_of_reach():
+    from hwplot.gcode import Printer, plan_passes
+    p = Printer(pen_offset_x=77.9, pen_offset_y=-12.2, jig=True)
+    # a 3 mm tick every 8 mm, over the whole Letter page but the 11 mm side margins
+    ticks = [[[(float(x), float(y)), (x + 3.0, float(y))]] for x in range(11, 202, 8) for y in range(9, 272, 8)]
+    jig_only = [ps for ps in plan_passes(ticks, p) if not ps.align]
+    assert sum(len(ps.answers) for ps in jig_only) < len(ticks)  # the blind corners
+    p.jig_strip = 64.0
+    passes = plan_passes(ticks, p)
+    assert sorted(i for ps in passes for i in ps.answers) == list(range(len(ticks)))
+    assert len(passes) == 4 and not any(ps.align for ps in passes)
+
+
+def test_card_strip_is_only_used_when_needed():
+    from hwplot.gcode import Printer, generate_passes, plan_passes
+    p = Printer(pen_offset_x=77.9, pen_offset_y=-12.2, jig=True, jig_strip=64.0)
+    middle, top_left = [[(50.0, 100.0), (60.0, 100.0)]], [[(20.0, 20.0), (30.0, 20.0)]]
+    bottom_left = [[(20.0, 250.0), (30.0, 250.0)]]
+    assert [ps.strip for ps in plan_passes([middle], p)] == [False]
+    both = plan_passes([top_left, bottom_left], p)
+    assert [ps.strip for ps in both] == [False, True]
+    assert "FRONT + card strip" in generate_passes(both)

@@ -24,7 +24,8 @@ CAP = 4.3  # default letter height, mm
 # Below ~3.4 mm the pen tip is too wide for the letters: 3 mm text on the
 # Dec 2026 test page ran together into an unreadable smear, 3.4 mm read fine.
 MIN_CAP = 3.4
-p = Printer(pen_offset_x=77.9, pen_offset_y=-12.2, z_down=1.3, z_up=3.3, jig=True, jig_x=225.7, jig_y=-63.4)
+p = Printer(pen_offset_x=77.9, pen_offset_y=-12.2, z_down=1.3, z_up=3.3, jig=True, jig_x=225.7, jig_y=-63.4,
+            jig_strip=spec.get("strip", 0.0))  # 64 with the card strip: no blind corners
 answers = []
 for i, it in enumerate(spec["items"]):
     if "text" in it:
@@ -43,7 +44,7 @@ per = [render.render_answers([a], hand, flat, seed=5 + i, cap_mm=6) for i, a in 
 skipped = [spec["items"][i].get("text", "circle") for i, s in enumerate(per) if s]
 passes = plan_passes(per, p, W, page_h=H)
 done = {i for ps in passes for i in ps.answers}
-print(name, [("towards" if ps.printer.paper_flipped else "back", [spec["items"][i].get("text", "circle") for i in ps.answers]) for ps in passes])
+print(name, [(("towards" if ps.printer.paper_flipped else "back") + (" + strip" if ps.strip else ""), [spec["items"][i].get("text", "circle") for i in ps.answers]) for ps in passes])
 print("unreachable:", [spec["items"][i].get("text", "circle") for i, s in enumerate(per) if s and i not in done])
 open(D + name + ".gcode", "w").write(generate_passes(passes))
 cv2.imwrite(D + name + "_preview.png", render.overlay(flat, [s for ps in passes for s in ps.strokes]))

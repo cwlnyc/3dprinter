@@ -105,3 +105,12 @@
   2026: the first ones were "way too perfect"): lopsided lumpy outlines that
   overshoot, uneven waves, crooked lines of different lengths. Use hand-placed
   uneven `curve` points, never `circle` or evenly spaced shapes.
+- Blind corners (Dec 2026): the pen sits 78 mm beside the nozzle, so its window
+  is ~137 x 207 mm and the two ways round miss a Letter page's top left
+  (x < 68, y < 64) and bottom right (x > 148, y > 215). Fix: a 64 mm deep,
+  216 mm wide strip of card taped flush to the sheet edge that goes to the lip,
+  clipped in the jig as if it were the sheet. It slides the page 64 mm further
+  onto the bed and those corners come in. Put "strip": 64 in the plot_page.py
+  spec; it picks the fewest placements (up to 4). Only the ~11 mm side margins
+  stay out. Not yet tried on the printer: calibrate it on scrap first. A line
+  wider than ~137 mm must be split into two items at a word, one per side.
