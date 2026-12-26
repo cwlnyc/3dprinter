@@ -29,6 +29,7 @@ MIN_CAP = spec.get("min_cap", 3.4)  # lower it only for a writer who really writ
 # pressing harder (z_down under 1): hop higher, dig in less on the first letter
 p = Printer(pen_offset_x=77.9, pen_offset_y=-12.2, z_down=spec.get("z_down", 1.3), z_up=3.3,
             **({"hop_clearance": 2.3, "first_press_extra": 1.0} if spec.get("z_down", 1.3) < 1.0 else {}), jig=True, jig_x=225.7, jig_y=-63.4,
+            feed_draw=spec.get("feed", 2500),  # mm/min; ~900 keeps small letters crisp
             jig_strip=spec.get("strip", 0.0))  # 64 with the card strip: no blind corners
 answers = []
 for i, it in enumerate(spec["items"]):

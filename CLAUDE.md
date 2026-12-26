@@ -124,3 +124,9 @@
   capitals ~2.9 mm on 6 mm lines, measured off real notes. Use "cap": 3.0 with
   "min_cap": 2.4 in the spec, not the 4.3 default. The pen smeared 3 mm text
   once, so check it on scrap and use a finer pen if letters fill in.
+  Automatic tracing was still not good enough: it dropped the starting flick of
+  an r, split t/x/k/H into odd pieces with gaps, and rounded corners (user:
+  "looks really messy"). What matched the ink: write out each letter's strokes
+  by hand from zoomed crops, in pen order with real corners, snap them to the
+  ink, and check every letter in an overlay. Also almost no jitter, no wobble,
+  and "feed": 900 in the spec so small letters come out clean.
