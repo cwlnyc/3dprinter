@@ -120,3 +120,7 @@
   photo and compare a written line with the person's real notes before showing
   it. Put "own_style": true in the plot_page.py spec for such a hand. Like the
   second one, that third handwriting is only for when the user asks for it.
+  That writer writes small (user, Dec 2026: "the letters have to be small"):
+  capitals ~2.9 mm on 6 mm lines, measured off real notes. Use "cap": 3.0 with
+  "min_cap": 2.4 in the spec, not the 4.3 default. The pen smeared 3 mm text
+  once, so check it on scrap and use a finer pen if letters fill in.
