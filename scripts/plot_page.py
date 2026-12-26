@@ -17,9 +17,11 @@ from hwplot.gcode import Printer, plan_passes, generate_passes
 D = sys.argv[1]  # folder holding the page image, hand.json and the spec
 spec = json.load(open(D + sys.argv[2])); name = sys.argv[2].rsplit(".", 1)[0]
 flat = cv2.imread(D + spec["page"]); W, H = spec.get("size", [215.9, 279.4])
-hand = Hand.load(D + "hand.json"); hand.style.word_space = 0.45
+hand = Hand.load(D + "hand.json")
 # The user wants it bigger and not ruler-straight: lines drift and letters bob more.
-hand.style.line_drift_deg = 2.5; hand.style.baseline_jitter = 0.06; hand.style.slant_jitter_deg = 5.0
+if not spec.get("own_style"):  # true for a retrace_hand.py hand: keep that writer's own spacing
+    hand.style.word_space = 0.45
+    hand.style.line_drift_deg = 2.5; hand.style.baseline_jitter = 0.06; hand.style.slant_jitter_deg = 5.0
 CAP = 4.3  # default letter height, mm
 # Below ~3.4 mm the pen tip is too wide for the letters: 3 mm text on the
 # Dec 2026 test page ran together into an unreadable smear, 3.4 mm read fine.

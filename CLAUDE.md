@@ -114,3 +114,9 @@
   spec; it picks the fewest placements (up to 4). Only the ~11 mm side margins
   stay out. Not yet tried on the printer: calibrate it on scrap first. A line
   wider than ~137 mm must be split into two items at a word, one per side.
+- Learning a new handwriting: use scripts/retrace_hand.py, not `hwplot learn`
+  (Dec 2026: learn's coarse trace plus blending two samples made a third
+  handwriting's m "look nothing like" the real one). Overlay the traces on the
+  photo and compare a written line with the person's real notes before showing
+  it. Put "own_style": true in the plot_page.py spec for such a hand. Like the
+  second one, that third handwriting is only for when the user asks for it.
