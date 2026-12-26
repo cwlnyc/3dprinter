@@ -26,7 +26,9 @@ CAP = 4.3  # default letter height, mm
 # Below ~3.4 mm the pen tip is too wide for the letters: 3 mm text on the
 # Dec 2026 test page ran together into an unreadable smear, 3.4 mm read fine.
 MIN_CAP = spec.get("min_cap", 3.4)  # lower it only for a writer who really writes smaller, with a fine pen
-p = Printer(pen_offset_x=77.9, pen_offset_y=-12.2, z_down=spec.get("z_down", 1.3), z_up=3.3, jig=True, jig_x=225.7, jig_y=-63.4,
+# pressing harder (z_down under 1): hop higher, dig in less on the first letter
+p = Printer(pen_offset_x=77.9, pen_offset_y=-12.2, z_down=spec.get("z_down", 1.3), z_up=3.3,
+            **({"hop_clearance": 2.3, "first_press_extra": 1.0} if spec.get("z_down", 1.3) < 1.0 else {}), jig=True, jig_x=225.7, jig_y=-63.4,
             jig_strip=spec.get("strip", 0.0))  # 64 with the card strip: no blind corners
 answers = []
 for i, it in enumerate(spec["items"]):
